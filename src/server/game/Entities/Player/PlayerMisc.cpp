@@ -24,6 +24,8 @@
 #include "ScriptMgr.h"
 #include "WorldSession.h"
 
+#include <algorithm>
+
 /*********************************************************/
 /***               FLOOD FILTER SYSTEM                 ***/
 /*********************************************************/
@@ -194,8 +196,42 @@ void Player::SendResetFailedNotify(uint32 mapid)
 }
 
 /// Reset all solo instances and optionally send a message on success for each
-void Player::ResetInstances(ObjectGuid guid, uint8 method, bool isRaid)
+void Player::ResetInstances(ObjectGuid guid, uint8 method, bool isRaid, bool resetAllInstances)
 {
+    if (resetAllInstances && method == INSTANCE_RESET_ALL)
+    {
+        Player* p = ObjectAccessor::FindConnectedPlayer(guid);
+        if (!p)
+            return;
+
+        std::vector<InstanceSave*> toReset;
+        for (uint8 difficulty = 0; difficulty < MAX_DIFFICULTY; ++difficulty)
+        {
+            BoundInstancesMap const& boundInstances = sInstanceSaveMgr->PlayerGetBoundInstances(p->GetGUID(), Difficulty(difficulty));
+            for (auto const& bindEntry : boundInstances)
+            {
+                InstanceSave* instanceSave = bindEntry.second.save;
+                if (std::find(toReset.begin(), toReset.end(), instanceSave) == toReset.end())
+                    toReset.push_back(instanceSave);
+            }
+        }
+
+        for (InstanceSave* instanceSave : toReset)
+        {
+            Map* map = sMapMgr->FindMap(instanceSave->GetMapId(), instanceSave->GetInstanceId());
+            if (map && !map->ToInstanceMap()->Reset(method))
+            {
+                p->SendResetInstanceFailed(INSTANCE_RESET_FAILED, instanceSave->GetMapId());
+                continue;
+            }
+
+            p->SendResetInstanceSuccess(instanceSave->GetMapId());
+            sInstanceSaveMgr->PlayerUnbindInstance(p->GetGUID(), instanceSave->GetMapId(), instanceSave->GetDifficulty(), true, p);
+        }
+
+        return;
+    }
+
     switch (method)
     {
         case INSTANCE_RESET_ALL:

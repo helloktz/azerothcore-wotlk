@@ -3,12 +3,14 @@
 SRCPATH="$AC_PATH_ROOT"
 
 # absolute path where build files must be stored
-BUILDPATH=${BUILDPATH:-"$AC_PATH_VAR/build/obj"}
+# Keep generated build files inside the repository's ignored build directory.
+BUILDPATH=${BUILDPATH:-"$AC_PATH_ROOT/build"}
 
 # absolute path where azerothcore will be installed
 # NOTE: on linux the binaries are stored in a subfolder (/bin)
 # of the $BINPATH
-BINPATH="$AC_PATH_ROOT/env/dist"
+# Keep installed binaries and runtime files inside the repository's ignored output directory.
+BINPATH="$AC_PATH_ROOT/out/install"
 
 # bash fills it by default with your os type. No need to change it.
 # Change it if you really know what you're doing.

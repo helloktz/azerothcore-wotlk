@@ -2041,7 +2041,7 @@ public:
 
     void SendDungeonDifficulty(bool IsInGroup);
     void SendRaidDifficulty(bool IsInGroup, int32 forcedDifficulty = -1);
-    static void ResetInstances(ObjectGuid guid, uint8 method, bool isRaid);
+    static void ResetInstances(ObjectGuid guid, uint8 method, bool isRaid, bool resetAllInstances = false);
     void SendResetInstanceSuccess(uint32 MapId);
     void SendResetInstanceFailed(InstanceResetFailureReason reason, uint32 MapId);
     void SendResetFailedNotify(uint32 mapid);

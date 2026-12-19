@@ -38,9 +38,11 @@
 #include "TemporarySummon.h"
 #include "Unit.h"
 #include "UnitAI.h"
+#include "World.h"
 #include "WorldPacket.h"
 #include <algorithm>
 #include <boost/heap/fibonacci_heap.hpp>
+#include <limits>
 
 const CompareThreatLessThan ThreatManager::CompareThreat;
 
@@ -458,6 +460,9 @@ void ThreatManager::AddThreat(Unit* target, float amount, SpellInfo const* spell
     // apply threat modifiers to the amount
     if (!ignoreModifiers)
         amount = CalculateModifiedThreat(amount, target, spell);
+
+    if (target->IsPet() && target->GetOwner() && target->GetOwner()->IsPlayer())
+        amount *= sWorld->getFloatConfig(CONFIG_PET_THREAT_MULTIPLIER);
 
     // the owner's AI sees the threat once, before any of it is redirected; the redirected shares are not reported again
     if (!ignoreRedirects)
@@ -986,7 +991,9 @@ void ThreatManager::SendThreatListToClients(bool newHighest) const
         if (!ref->IsAvailable())
             continue;
         data << ref->GetVictim()->GetPackGUID();
-        data << uint32(ref->GetThreat() * 100);
+        float const threat = ref->GetThreat();
+        float const maxThreat = float(std::numeric_limits<uint32>::max()) / 100.0f;
+        data << (threat >= maxThreat ? std::numeric_limits<uint32>::max() : uint32(threat * 100));
         ++count;
     }
     data.put<uint32>(countPos, count);

@@ -3563,6 +3563,9 @@ SpellMissInfo WorldObject::MagicSpellHitResult(Unit* victim, SpellInfo const* sp
     if (spellInfo->HasAttribute(SPELL_ATTR3_ALWAYS_HIT))
         return SPELL_MISS_NONE;
 
+    if (sWorld->getBoolConfig(CONFIG_PLAYER_GUARANTEED_HIT) && GetCharmerOrOwnerPlayerOrPlayerItself())
+        return SPELL_MISS_NONE;
+
     if (spellInfo->HasAttribute(SPELL_ATTR7_NO_ATTACK_MISS))
     {
         return SPELL_MISS_NONE;

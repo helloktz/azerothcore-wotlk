@@ -1298,6 +1298,12 @@ void WorldSession::HandleResetInstancesOpcode(WorldPackets::Instance::ResetInsta
 {
     LOG_DEBUG("network", "WORLD: CMSG_RESET_INSTANCES");
 
+    if (sWorld->getBoolConfig(CONFIG_PLAYER_RESET_ALL_INSTANCES))
+    {
+        Player::ResetInstances(_player->GetGUID(), INSTANCE_RESET_ALL, false, true);
+        return;
+    }
+
     if (Group* group = _player->GetGroup())
     {
         if (group->IsLeader(_player->GetGUID()))

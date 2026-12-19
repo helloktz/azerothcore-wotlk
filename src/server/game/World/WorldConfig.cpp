@@ -368,7 +368,7 @@ void WorldConfig::BuildConfigCache()
 
     SetConfigValue<uint32>(CONFIG_DISABLE_BREATHING, "DisableWaterBreath", SEC_CONSOLE);
 
-    SetConfigValue<bool>(CONFIG_ALWAYS_MAX_SKILL_FOR_LEVEL, "AlwaysMaxSkillForLevel", false);
+    SetConfigValue<bool>(CONFIG_ALWAYS_MAX_SKILL_FOR_LEVEL, "AlwaysMaxSkillForLevel", true);
 
     SetConfigValue<uint32>(CONFIG_EXPANSION, "Expansion", 2, ConfigValueCache::Reloadable::No);
 
@@ -574,6 +574,12 @@ void WorldConfig::BuildConfigCache()
     SetConfigValue<bool>(CONFIG_ENABLE_DAZE, "Daze.Enabled", true);
 
     SetConfigValue<bool>(CONFIG_ENABLE_INFINITEAMMO, "InfiniteAmmo.Enabled", false);
+    SetConfigValue<bool>(CONFIG_PLAYER_GUARANTEED_HIT, "Player.GuaranteedHit.Enabled", false);
+    SetConfigValue<bool>(CONFIG_PLAYER_RESET_ALL_INSTANCES, "Player.ResetAllInstances.Enabled", false);
+    SetConfigValue<float>(CONFIG_PET_THREAT_MULTIPLIER, "Pet.Threat.Multiplier", 1000.0f,
+        ConfigValueCache::Reloadable::Yes, [](float const& value) { return value >= 0.0f && value <= 1000.0f; }, ">= 0 && <= 1000");
+    SetConfigValue<float>(CONFIG_PLAYER_DODGE_MULTIPLIER, "Player.Dodge.Multiplier", 3.0f,
+        ConfigValueCache::Reloadable::Yes, [](float const& value) { return value >= 0.0f && value <= 100.0f; }, ">= 0 && <= 100");
 
     SetConfigValue<uint32>(CONFIG_DAILY_RBG_MIN_LEVEL_AP_REWARD, "DailyRBGArenaPoints.MinLevel", 71);
 
